@@ -14,24 +14,34 @@
 3. Find the Workflow and Activity inputs and outputs in the Event History.
 4. Change the output to round to 2 decimals, restart the Worker, and run it again.
 
-## Exercise 2: Order Invoice Generator
+Yes, an AI version works well. An LLM call is slow, can fail and gives varying answers, so it belongs in an Activity. It practises the same Temporal skills.
 
-**Problem:** A customer orders some items. Check each item's price, calculate the total, and generate an invoice.
+## Exercise 2: Support Ticket Triage
+
+**Problem:** A customer sends a complaint about an order. Classify it, look up the order, and draft a reply.
 
 **Requirements**
-- Input: customer name and a list of `{item_id, quantity}`.
-- Build a **small local HTTP service** that returns an item's price, with a 404 for unknown items.
-- Use at least these Activities:
-  - `get_price`: calls your service
-  - `calculate_total`: applies 18% GST
-  - `create_invoice`: returns an invoice ID and summary text
-- The Workflow passes each Activity's result into the next step.
+- Input: `customer_name`, `order_id`, `message`
+- Build a small local HTTP service that returns order details, with a 404 for unknown orders.
+- Use three Activities:
+  - `classify_ticket`: the LLM returns a category (`refund`, `delivery`, `other`) and an urgency
+  - `get_order`: calls your service
+  - `draft_reply`: the LLM writes a reply using the results above
+- The Workflow passes results between steps and returns the category, urgency and reply.
+- Validate the LLM's output. If the category isn't one of the three, fail the Activity so it retries.
 
 **Practice tasks**
-1. Stop the price service and start an order. Watch the Activity retry in the Web UI, then restart the service and see it recover.
-2. Order an unknown item. Observe what happens, and explain it in your README. Terminate the Workflow if it keeps retrying.
-3. List past Workflows and view one history using only the CLI.
-4. With no Workflows running, add a discount for orders above ₹5,000, restart the Worker, and verify it.
+1. Stop the LLM or order service and start a ticket. Watch the retries, restart it and see recovery.
+2. Send an unknown order ID. Make it fail without endless retries.
+3. In the Event History, find the LLM's exact response. Restart the Worker and confirm that a completed Workflow doesn't call the LLM again.
+4. List past Workflows and view one history using only the CLI.
+5. With no Workflows running, add a rule that high-urgency tickets get an `escalate` flag. Restart the Worker and verify it.
+
+**Which LLM:** [Ollama](https://ollama.com) with a small model is free and runs locally, if your machine can handle it. A hosted API works too, but keep the key in an environment variable and out of GitHub.
+
+**Tip:** LLM calls can be slow, so start with a `start_to_close_timeout` of about 60 seconds.
+
+Skip agent frameworks, tool calling and RAG for now, so that Temporal stays the focus. Get it working with a hard-coded fake LLM response first, then plug in the real model.
 
 ## Definition of done (for GitHub)
 - A `README.md` with setup steps and commands to start the server, service, Worker and Workflow
