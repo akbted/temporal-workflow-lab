@@ -13,7 +13,7 @@ async def workflow_main():
     handle = await client.start_workflow(
         CurrencyConverter.run_workflow,
         payload,
-        id="currency_conversion",
+        id="currency_conversion-03",
         task_queue="current-conversion"
     )
 

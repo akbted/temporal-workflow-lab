@@ -18,7 +18,7 @@ async def main():
             client=client,
             task_queue="current-conversion",
             workflows=[CurrencyConverter],
-            activities=[activities.convert]
+            activities=[activities.fetch_rate]
         )
 
         print("Starting the Worker!")
